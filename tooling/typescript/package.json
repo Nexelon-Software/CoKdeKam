@@ -1,0 +1,7 @@
+{
+  "name": "@cokdekam/tsconfig",
+  "private": true,
+  "files": [
+    "*.json"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "android": {
+    "blockedPermissions": ["android.permission.RECORD_AUDIO"]
+  },
+  "expo": {
+    "scheme": "cokdekam",
+    "plugins": [
+      [
+        "expo-build-properties",
+        {
+          "android": { "kotlinVersion": "2.1.20" }
+        }
+      ]
+    ]
+  }
+}

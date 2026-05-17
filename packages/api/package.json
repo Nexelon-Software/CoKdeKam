@@ -1,0 +1,57 @@
+{
+  "name": "@cokdekam/api",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./src/index.ts"
+    },
+    "./back-end/user.backend": {
+      "types": "./src/back-end/user.backend.ts",
+      "default": "./src/back-end/user.backend.ts"
+    },
+    "./services/notificationService": {
+      "types": "./src/services/notificationService.ts",
+      "default": "./src/services/notificationService.ts"
+    },
+    "./services/revenueCatService": {
+      "types": "./src/services/revenueCatService.ts",
+      "default": "./src/services/revenueCatService.ts"
+    },
+    "./utils/webhookVerification": {
+      "types": "./src/utils/webhookVerification.ts",
+      "default": "./src/utils/webhookVerification.ts"
+    }
+  },
+  "license": "MIT",
+  "scripts": {
+    "build": "tsc",
+    "clean": "git clean -xdf .cache .turbo dist node_modules",
+    "dev": "tsc",
+    "format": "prettier --check . --ignore-path ../../.gitignore",
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit --emitDeclarationOnly false"
+  },
+  "dependencies": {
+    "@cokdekam/auth": "workspace:*",
+    "@cokdekam/db": "workspace:*",
+    "@cokdekam/validators": "workspace:*",
+    "@trpc/server": "catalog:",
+    "fluent-ffmpeg": "^2.1.3",
+    "sharp": "^0.34.4",
+    "superjson": "2.2.2",
+    "uploadthing": "^7.7.4",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@cokdekam/eslint-config": "workspace:*",
+    "@cokdekam/prettier-config": "workspace:*",
+    "@cokdekam/tsconfig": "workspace:*",
+    "@types/fluent-ffmpeg": "^2.1.24",
+    "eslint": "catalog:",
+    "prettier": "catalog:",
+    "typescript": "catalog:"
+  },
+  "prettier": "@cokdekam/prettier-config"
+}

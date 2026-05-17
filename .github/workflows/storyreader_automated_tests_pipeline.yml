@@ -1,0 +1,32 @@
+name: Staging Pipeline Automated Tests
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - staging
+
+jobs:
+  start:
+    uses: ./.github/workflows/start_vm.yml
+    with:
+      vm_id: "103"
+      owner: "storyreader"
+    secrets: inherit
+
+  test:
+    needs: start
+    uses: ./.github/workflows/ci_test_pipeline.yml
+    with:
+      project_name: "tempora"
+      owner: "storyreader"
+    secrets: inherit
+
+  stop:
+    needs: [start, test]
+    if: always()
+    uses: ./.github/workflows/stop_vm.yml
+    with:
+      vm_id: "103"
+      owner: "storyreader"
+    secrets: inherit

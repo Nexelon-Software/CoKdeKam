@@ -1,0 +1,290 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Docker: Build StoryReader",
+      "type": "shell",
+      "command": "docker",
+      "args": [
+        "build",
+        "--build-arg",
+        "_POSTGRES_URL=postgresql://postgres.name:password@aws-0-eu-central-1.pooler.supabase.com:6543/StoryReader-Dev",
+        "--build-arg",
+        "_NEXT_PUBLIC_POSTHOG_KEY=your_posthog_key_here",
+        "--build-arg",
+        "_OPENAI_API_KEY=sk-your_openai_api_key_here",
+        "--build-arg",
+        "_GEMINI_API_KEY=your_gemini_api_key_here",
+        "--build-arg",
+        "COMMIT_SHA=latest",
+        "--build-arg",
+        "_BUILD_TIME=2024-01-01T00:00:00Z",
+        "--build-arg",
+        "_NEXT_PUBLIC_CURRENT_ENV=development",
+        "-t",
+        "storyreader:latest",
+        "."
+      ],
+      "group": "build",
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": false,
+        "panel": "shared",
+        "showReuseMessage": true,
+        "clear": false
+      },
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "detail": "Build Docker image for StoryReader with hardcoded environment variables"
+    },
+    {
+      "label": "Docker: Run StoryReader",
+      "type": "shell",
+      "command": "docker",
+      "args": [
+        "run",
+        "-d",
+        "--name",
+        "storyreader-container",
+        "-p",
+        "3000:3000",
+        "-e",
+        "POSTGRES_URL=postgresql://postgres.name:password@aws-0-eu-central-1.pooler.supabase.com:6543/StoryReader-Dev",
+        "-e",
+        "AUTH_SECRET=your_auth_secret_key_here",
+        "-e",
+        "OPENAI_API_KEY=sk-your_openai_api_key_here",
+        "-e",
+        "GEMINI_API_KEY=your_gemini_api_key_here",
+        "-e",
+        "NEXT_PUBLIC_POSTHOG_KEY=your_posthog_key_here",
+        "-e",
+        "NEXT_PUBLIC_SERVER_URL=http://localhost:3000",
+        "-e",
+        "NEXT_PUBLIC_CURRENT_ENV=development",
+        "-e",
+        "NODE_ENV=production",
+        "storyreader:latest"
+      ],
+      "group": "test",
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": false,
+        "panel": "shared",
+        "showReuseMessage": true,
+        "clear": false
+      },
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "detail": "Run StoryReader Docker container with hardcoded environment variables"
+    },
+    {
+      "label": "Docker: Stop StoryReader",
+      "type": "shell",
+      "command": "docker",
+      "args": ["stop", "storyreader-container"],
+      "group": "test",
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": false,
+        "panel": "shared",
+        "showReuseMessage": true,
+        "clear": false
+      },
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "detail": "Stop the running StoryReader Docker container"
+    },
+    {
+      "label": "Docker: Remove StoryReader Container",
+      "type": "shell",
+      "command": "docker",
+      "args": ["rm", "-f", "storyreader-container"],
+      "group": "test",
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": false,
+        "panel": "shared",
+        "showReuseMessage": true,
+        "clear": false
+      },
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "detail": "Remove the StoryReader Docker container"
+    },
+    {
+      "label": "Docker: View StoryReader Logs",
+      "type": "shell",
+      "command": "docker",
+      "args": ["logs", "-f", "storyreader-container"],
+      "group": "test",
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": false,
+        "panel": "shared",
+        "showReuseMessage": true,
+        "clear": false
+      },
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "detail": "View logs from the StoryReader Docker container"
+    },
+    {
+      "label": "Docker: Clean Build (No Cache)",
+      "type": "shell",
+      "command": "docker",
+      "args": [
+        "build",
+        "--no-cache",
+        "--build-arg",
+        "_POSTGRES_URL=postgresql://postgres.name:password@aws-0-eu-central-1.pooler.supabase.com:6543/StoryReader-Dev",
+        "--build-arg",
+        "_NEXT_PUBLIC_POSTHOG_KEY=your_posthog_key_here",
+        "--build-arg",
+        "_OPENAI_API_KEY=sk-your_openai_api_key_here",
+        "--build-arg",
+        "_GEMINI_API_KEY=your_gemini_api_key_here",
+        "--build-arg",
+        "COMMIT_SHA=latest",
+        "--build-arg",
+        "_BUILD_TIME=2024-01-01T00:00:00Z",
+        "--build-arg",
+        "_NEXT_PUBLIC_CURRENT_ENV=development",
+        "-t",
+        "storyreader:latest",
+        "."
+      ],
+      "group": "build",
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": false,
+        "panel": "shared",
+        "showReuseMessage": true,
+        "clear": false
+      },
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "detail": "Build Docker image for StoryReader without using cache, with hardcoded environment variables"
+    },
+    {
+      "label": "Docker: Restart StoryReader",
+      "type": "shell",
+      "command": "docker",
+      "args": ["restart", "storyreader-container"],
+      "group": "test",
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": false,
+        "panel": "shared",
+        "showReuseMessage": true,
+        "clear": false
+      },
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "detail": "Restart the StoryReader Docker container"
+    },
+    {
+      "label": "Docker: Setup Environment Variables",
+      "type": "shell",
+      "command": "echo",
+      "args": [
+        "Please set the following environment variables in your VS Code settings or .env file:",
+        "",
+        "Required:",
+        "  POSTGRES_URL",
+        "  AUTH_SECRET",
+        "  OPENAI_API_KEY",
+        "  GEMINI_API_KEY",
+        "  NEXT_PUBLIC_POSTHOG_KEY",
+        "  NEXT_PUBLIC_SERVER_URL",
+        "  NEXT_PUBLIC_CURRENT_ENV",
+        "",
+        "Optional:",
+        "  COMMIT_SHA",
+        "  BUILD_TIME"
+      ],
+      "group": "test",
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": false,
+        "panel": "shared",
+        "showReuseMessage": true,
+        "clear": false
+      },
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "detail": "Display required environment variables for Docker tasks"
+    },
+    {
+      "label": "Dev: Next.js",
+      "type": "shell",
+      "command": "pnpm",
+      "args": ["dev"],
+      "options": {
+        "cwd": "${workspaceFolder}/apps/nextjs"
+      },
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": false,
+        "panel": "dedicated",
+        "showReuseMessage": false,
+        "clear": false
+      },
+      "problemMatcher": [],
+      "isBackground": true,
+      "detail": "Run Next.js dev server in a dedicated terminal"
+    },
+    {
+      "label": "Dev: Expo",
+      "type": "shell",
+      "command": "pnpm",
+      "args": ["dev"],
+      "options": {
+        "cwd": "${workspaceFolder}/apps/expo"
+      },
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": false,
+        "panel": "dedicated",
+        "showReuseMessage": false,
+        "clear": false
+      },
+      "problemMatcher": [],
+      "isBackground": true,
+      "detail": "Run Expo dev server in a dedicated terminal"
+    },
+    {
+      "label": "Dev: All (Separate Terminals)",
+      "dependsOn": ["Dev: Next.js", "Dev: Expo"],
+      "dependsOrder": "parallel",
+      "problemMatcher": [],
+      "detail": "Run all dev processes in separate Cursor terminals"
+    }
+  ]
+}

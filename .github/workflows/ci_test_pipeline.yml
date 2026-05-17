@@ -1,0 +1,62 @@
+name: CI test pipeline
+
+on:
+  workflow_call:
+    inputs:
+      project_name:
+        required: true
+        type: string
+      owner:
+        required: true
+        type: string
+
+concurrency:
+  group: staging-pipeline
+  cancel-in-progress: true
+
+jobs:
+  test-runner:
+    runs-on: [self-hosted, linux, x64]
+    env:
+      PROJECT_NAME: ${{ inputs.project_name }}
+      OWNER: ${{ inputs.owner }}
+      NODE_OPTIONS: --max-old-space-size=2048
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Copy .env from VM secrets
+        run: |
+          set -e
+          SECRET_DIR="/opt/project_secrets/${PROJECT_NAME}"
+
+          if [ ! -d "$SECRET_DIR" ]; then
+            echo "Secret directory not found: $SECRET_DIR"
+            exit 1
+          fi
+
+          if [ ! -f "$SECRET_DIR/.env" ]; then
+            echo "Missing .env in $SECRET_DIR"
+            exit 1
+          fi
+
+          cp "$SECRET_DIR/.env" .env
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: pnpm i
+
+      - name: Lint
+        run: NODE_OPTIONS="--max-old-space-size=2048" npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Format
+        run: npm run format

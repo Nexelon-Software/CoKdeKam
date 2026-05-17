@@ -1,0 +1,58 @@
+name: Start VM
+
+on:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      vm_id:
+        required: true
+        type: string
+      owner:
+        required: true
+        type: string
+    secrets:
+      TS_AUTHKEY:
+        required: true
+      PROXMOX_HOST:
+        required: true
+      PROXMOX_SSH_KEY:
+        required: true
+
+jobs:
+  start-vm:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Connect to Tailscale
+        uses: tailscale/github-action@v4
+        with:
+          authkey: ${{ secrets.TS_AUTHKEY }}
+
+      - name: Acquire lock
+        id: acquire
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.PROXMOX_HOST }}
+          username: root
+          key: ${{ secrets.PROXMOX_SSH_KEY }}
+          script: |
+            /root/ci/builder-vm-acquire.sh "${{ inputs.vm_id }}" "${{ inputs.owner }}"
+
+      - name: Parse lock count
+        id: parse
+        run: |
+          COUNT=$(echo "${{ steps.acquire.outputs.stdout }}" | grep -o 'COUNT=[0-9]*' | cut -d= -f2)
+          echo "count=$COUNT" >> $GITHUB_OUTPUT
+          
+      - name: Start VM if first holder
+        if: steps.parse.outputs.count == '1'
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.PROXMOX_HOST }}
+          username: root
+          key: ${{ secrets.PROXMOX_SSH_KEY }}
+          script: |
+            qm start ${{ inputs.vm_id }} || true
+            qm status ${{ inputs.vm_id }}
+
+      - name: Wait for VM boot
+        run: sleep 60

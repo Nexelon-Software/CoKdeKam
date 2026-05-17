@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1089886064786",
+    "project_id": "storyreader-redima",
+    "storage_bucket": "storyreader-redima.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1089886064786:android:225a4578a478172ac0d64b",
+        "android_client_info": {
+          "package_name": "com.storyreader.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCkpgEw5hoBLFGzYhEbBdvUD6vsrfP_pyQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

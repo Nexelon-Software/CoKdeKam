@@ -1,0 +1,64 @@
+name: Stop VM
+
+on:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      vm_id:
+        required: true
+        type: string
+      owner:
+        required: true
+        type: string
+    secrets:
+      TS_AUTHKEY:
+        required: true
+      PROXMOX_HOST:
+        required: true
+      PROXMOX_SSH_KEY:
+        required: true
+
+jobs:
+  stop-vm:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Connect to Tailscale
+        uses: tailscale/github-action@v4
+        with:
+          authkey: ${{ secrets.TS_AUTHKEY }}
+
+      - name: Release lock
+        id: release
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.PROXMOX_HOST }}
+          username: root
+          key: ${{ secrets.PROXMOX_SSH_KEY }}
+          script: |
+            /root/ci/builder-vm-release.sh "${{ inputs.vm_id }}" "${{ inputs.owner }}"
+
+      - name: Parse lock count
+        id: parse
+        run: |
+          COUNT=$(echo "${{ steps.release.outputs.stdout }}" | grep -o 'COUNT=[0-9]*' | cut -d= -f2)
+          echo "count=$COUNT" >> $GITHUB_OUTPUT
+
+      - name: Stop VM if last holder
+        if: steps.parse.outputs.count == '0'
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.PROXMOX_HOST }}
+          username: root
+          key: ${{ secrets.PROXMOX_SSH_KEY }}
+          script: |
+            timeout 10 qm shutdown ${{ inputs.vm_id }} || true
+
+            for i in {1..30}; do
+              STATUS=$(qm status ${{ inputs.vm_id }} | grep -oP 'status: \K\w+')
+              if [ "$STATUS" = "stopped" ]; then
+                exit 0
+              fi
+              sleep 2
+            done
+
+            qm stop ${{ inputs.vm_id }} || true

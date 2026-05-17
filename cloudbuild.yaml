@@ -1,0 +1,79 @@
+steps:
+   - name: gcr.io/cloud-builders/docker
+     env:
+      - _POSTGRES_URL=$_POSTGRES_URL
+      - _NEXT_PUBLIC_POSTHOG_KEY=$_NEXT_PUBLIC_POSTHOG_KEY
+      - _OPENAI_API_KEY=$_OPENAI_API_KEY
+      - _GEMINI_API_KEY=$_GEMINI_API_KEY
+      - _NEXT_PUBLIC_CURRENT_ENV=$_NEXT_PUBLIC_CURRENT_ENV
+      - _NEXT_PUBLIC_SERVER_URL=$_NEXT_PUBLIC_SERVER_URL
+      - _RESEND_API_KEY=$_RESEND_API_KEY
+     args:
+        - '-c'
+        - |
+          docker build --no-cache \
+            -t "$_AR_HOSTNAME/$PROJECT_ID/cloud-run-source-deploy/$REPO_NAME/$_SERVICE_NAME:$COMMIT_SHA" \
+            --build-arg _POSTGRES_URL=$_POSTGRES_URL \
+            --build-arg _NEXT_PUBLIC_POSTHOG_KEY=$_NEXT_PUBLIC_POSTHOG_KEY \
+            --build-arg _OPENAI_API_KEY=$_OPENAI_API_KEY \
+            --build-arg _GEMINI_API_KEY=$_GEMINI_API_KEY \
+            --build-arg _NEXT_PUBLIC_CURRENT_ENV=$_NEXT_PUBLIC_CURRENT_ENV \
+            --build-arg _NEXT_PUBLIC_SERVER_URL=$_NEXT_PUBLIC_SERVER_URL \
+            --build-arg _RESEND_API_KEY=$_RESEND_API_KEY \
+            --build-arg COMMIT_SHA=$COMMIT_SHA \
+            --build-arg _BUILD_TIME="$(date)" \
+            -f Dockerfile .
+     id: Build
+     entrypoint: bash
+   - name: gcr.io/cloud-builders/docker
+     args:
+      - push
+      - >-
+        $_AR_HOSTNAME/$_AR_PROJECT_ID/$_AR_REPOSITORY/$REPO_NAME/$_SERVICE_NAME:$COMMIT_SHA
+     id: Push
+   - name: node:22
+     env:
+      - POSTGRES_URL=$_POSTGRES_URL
+     args:
+      - -c
+      - |
+        corepack enable
+        corepack prepare pnpm@10.15.1 --activate
+        pnpm install --frozen-lockfile
+        pnpm -C packages/db exec drizzle-kit migrate
+     id: Migrate
+     entrypoint: bash
+   - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk:slim'
+     args:
+      - run
+      - services
+      - update
+      - $_SERVICE_NAME
+      - '--platform=managed'
+      - >-
+        --image=$_AR_HOSTNAME/$_AR_PROJECT_ID/$_AR_REPOSITORY/$REPO_NAME/$_SERVICE_NAME:$COMMIT_SHA
+      - >-
+        --labels=managed-by=gcp-cloud-build-deploy-cloud-run,commit-sha=$COMMIT_SHA,gcb-build-id=$BUILD_ID,gcb-trigger-id=$_TRIGGER_ID
+      - '--region=$_DEPLOY_REGION'
+      - '--quiet'
+     id: Deploy
+     entrypoint: gcloud
+images:
+  - >-
+    $_AR_HOSTNAME/$_AR_PROJECT_ID/$_AR_REPOSITORY/$REPO_NAME/$_SERVICE_NAME:$COMMIT_SHA
+options:
+  substitutionOption: ALLOW_LOOSE
+  logging: CLOUD_LOGGING_ONLY
+substitutions:
+  _PLATFORM: managed
+  _SERVICE_NAME: storyreader
+  REPO_NAME: storyreader
+  _DEPLOY_REGION: europe-west1
+  _AR_HOSTNAME: europe-west1-docker.pkg.dev
+  _TRIGGER_ID: 1c3a4ae4-de53-4643-a0f3-959dd7285a96
+  _AR_REPOSITORY: cloud-run-source-deploy
+  _AR_PROJECT_ID: nexelon-469619
+tags:
+  - gcp-cloud-build-deploy-cloud-run
+  - gcp-cloud-build-deploy-cloud-run-managed
+  - storyreader
